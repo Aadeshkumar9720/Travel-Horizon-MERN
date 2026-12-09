@@ -1,0 +1,4 @@
+import 'dotenv/config';import mongoose from 'mongoose';import bcrypt from 'bcryptjs';import {User,Tour} from './models.js';
+if(!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.startsWith('replace-')) throw Error('Set ADMIN_PASSWORD in .env');
+await mongoose.connect(process.env.MONGO_URI);await User.findOneAndUpdate({email:process.env.ADMIN_EMAIL.toLowerCase()},{name:'Administrator',password:await bcrypt.hash(process.env.ADMIN_PASSWORD,12),role:'admin'},{upsert:true});
+for(const [name,destination,price,days] of [['Royal Rajasthan','Jaipur',8999,3],['Mountain Escape','Manali',14999,5],['Coastal Retreat','Goa',11999,4],['Backwater Journey','Kerala',13499,4]]) await Tour.updateOne({name},{$setOnInsert:{name,destination,price,days,description:`Explore ${destination} on a guided holiday.`,departure:new Date(Date.now()+30*86400000),capacity:20}},{upsert:true});await mongoose.disconnect();console.log('Seed complete');
